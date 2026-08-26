@@ -4,7 +4,6 @@
 ![](https://tlotd.net/assets/projects/bdplugins/custom_community_badge_invite.png)
 
 ## About
-
 [![TLOTD Icon](https://tlotd.net/assets/projects/made_by_tlotd.png)](https://tlotd.net)
 [![Isla_Nublar Icon](https://tlotd.net/assets/projects/made_by_isla_nublar.png)](https://isla-nublar.com)
 
