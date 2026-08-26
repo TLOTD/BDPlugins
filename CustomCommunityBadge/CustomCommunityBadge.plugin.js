@@ -1,11 +1,7 @@
 /**
  * @name CustomCommunityBadge
- * @description Replaces the Community Server badge and tooltip for a server with a custom badge and description.
+ * @description Changes the community badge for some servers
  * @author TLOTD & Isla_Nublar
- * @authorLink https://isla-nublar.com
- * @invite qrdQReN
- * @source https://github.com/TLOTD/BDPlugins/blob/main/CustomCommunityBadge/CustomCommunityBadge.plugin.js
- * @website https://tlotd.net
  * @version 0.0.1
  */
 
@@ -13,39 +9,48 @@ module.exports = class CustomCommunityBadge {
     constructor() {
         this.guilds = [
             {
-                id: "86004744966914048", //betterdiscord
-                iconUrl: "https://betterdiscord.app/resources/branding/logo_small.svg",
-                tooltipTitle: "BetterDiscord Server",
-                tooltipDescription: "The official BetterDiscord server."
+                id: "86004744966914048",
+                icon: "https://betterdiscord.app/resources/branding/logo_small.svg",
+                title: "BetterDiscord Server",
+                description: "The official BetterDiscord server."
             },
             {
-                id: "441582165281472513", //tlotd
-                iconUrl: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
-                tooltipTitle: "TLOTD Server",
-                tooltipDescription: "Our official community server."
+                id: "441582165281472513",
+                icon: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
+                title: "TLOTD Server",
+                description: "Our official community server."
             },
             {
-                id: "468045915278802974", //dat-kaff
-                iconUrl: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
-                tooltipTitle: "TLOTD Server",
-                tooltipDescription: "A official subgroup server."
+                id: "468045915278802974",
+                icon: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
+                title: "TLOTD Server",
+                description: "An official subgroup server."
             }
         ];
-        this.settings = {
-            customGuildId: "",
-            customIconUrl: "",
-            customTooltipTitle: "Community Server",
-            customTooltipDescription: "Our community server"
+
+        this.custom = {
+            id: "",
+            icon: "",
+            title: "Community Server",
+            desc: "Our community server"
         };
+
         this.observer = null;
     }
 
     start() {
-        this.loadSettings();
-        this.replaceBadges();
-        this.observer = new MutationObserver(() => {
-            this.replaceBadges();
-        });
+        const data = BdApi.Data.load("CustomCommunityBadge", "settings");
+
+        if (data) {
+            this.custom.id = data.id;
+            this.custom.icon = data.icon;
+            this.custom.title = data.title;
+            this.custom.desc = data.desc;
+        }
+
+        this.update();
+
+        this.observer = new MutationObserver(() => this.update());
         this.observer.observe(document.body, {
             childList: true,
             subtree: true
@@ -53,359 +58,158 @@ module.exports = class CustomCommunityBadge {
     }
 
     stop() {
-        this.observer?.disconnect();
-        this.observer = null;
-
-        document
-            .querySelectorAll(".custom-community-tooltip")
-            .forEach(el => el.remove());
+        this.observer.disconnect();
+        document.querySelectorAll(".custom-community-tooltip").forEach(e => e.remove());
     }
 
-    loadSettings() {
-        const saved = BdApi.Data.load(
-            "CustomCommunityBadge",
-            "settings"
-        );
-        if (saved) {
-            this.settings = {
-                ...this.settings,
-                ...saved
-            };
-        }
-    }
-
-    saveSettings() {
-        BdApi.Data.save(
-            "CustomCommunityBadge",
-            "settings",
-            this.settings
-        );
+    save() {
+        BdApi.Data.save("CustomCommunityBadge", "settings", this.custom);
     }
 
     getSettingsPanel() {
         const panel = document.createElement("div");
         panel.style.padding = "20px";
-        const title = document.createElement("h2");
-        title.textContent = "Custom Guild";
-        const description = document.createElement("div");
-        description.textContent = "Configure one additional guild. Leave Guild ID empty to disable it.";
-        Object.assign(description.style, {
-            marginBottom: "20px",
-            color: "var(--text-muted)"
-        });
-        panel.appendChild(title);
-        panel.appendChild(description);
-        const guildIdLabel = document.createElement("div");
-        guildIdLabel.textContent = "Guild ID";
-        const guildIdInput = document.createElement("input");
-        guildIdInput.type = "text";
-        guildIdInput.value = this.settings.customGuildId;
-        guildIdInput.placeholder = "123456789012345678";
-        Object.assign(guildIdInput.style, {
-            width: "100%",
-            boxSizing: "border-box",
-            marginTop: "6px",
-            marginBottom: "16px",
-            padding: "8px"
-        });
-        const iconLabel = document.createElement("div");
-        iconLabel.textContent = "Icon URL";
-        const iconInput = document.createElement("input");
-        iconInput.type = "text";
-        iconInput.value = this.settings.customIconUrl;
-        iconInput.placeholder = "https://...";
-        Object.assign(iconInput.style, {
-            width: "100%",
-            boxSizing: "border-box",
-            marginTop: "6px",
-            marginBottom: "16px",
-            padding: "8px"
-        });
-        const tooltipTitleLabel = document.createElement("div");
-        tooltipTitleLabel.textContent = "Tooltip title";
-        const tooltipTitleInput = document.createElement("input");
-        tooltipTitleInput.type = "text";
-        tooltipTitleInput.value = this.settings.customTooltipTitle;
-        Object.assign(tooltipTitleInput.style, {
-            width: "100%",
-            boxSizing: "border-box",
-            marginTop: "6px",
-            marginBottom: "16px",
-            padding: "8px"
-        });
-        const tooltipDescriptionLabel = document.createElement("div");
-        tooltipDescriptionLabel.textContent = "Tooltip description";
-        const tooltipDescriptionInput = document.createElement("input");
-        tooltipDescriptionInput.type = "text";
-        tooltipDescriptionInput.value = this.settings.customTooltipDescription;
-        Object.assign(tooltipDescriptionInput.style, {
-            width: "100%",
-            boxSizing: "border-box",
-            marginTop: "6px",
-            marginBottom: "16px",
-            padding: "8px"
-        });
-        const saveButton = document.createElement("button");
-        saveButton.textContent = "Save";
-        Object.assign(saveButton.style, {
-            padding: "8px 16px",
-            cursor: "pointer"
-        });
-        saveButton.addEventListener("click", () => {
-            this.settings.customGuildId = guildIdInput.value.trim();
-            this.settings.customIconUrl = iconInput.value.trim();
-            this.settings.customTooltipTitle = tooltipTitleInput.value.trim();
-            this.settings.customTooltipDescription = tooltipDescriptionInput.value.trim();
-            this.saveSettings();
-            this.replaceBadges();
-            BdApi.UI.showToast(
-                "CustomCommunityBadge settings saved.",
-                {
-                    type: "success"
-                }
-            );
-        });
-        panel.appendChild(guildIdLabel);
-        panel.appendChild(guildIdInput);
-        panel.appendChild(iconLabel);
-        panel.appendChild(iconInput);
-        panel.appendChild(tooltipTitleLabel);
-        panel.appendChild(tooltipTitleInput);
-        panel.appendChild(tooltipDescriptionLabel);
-        panel.appendChild(tooltipDescriptionInput);
-        panel.appendChild(saveButton);
+
+        panel.innerHTML = `
+            <h2>Custom Guild</h2>
+            <p style="color:var(--text-muted)">Add a guild here. Leave ID blank if you don't want one.</p>
+
+            <div>Guild ID</div>
+            <input id="cc-id" style="width:100%;padding:8px;margin-bottom:15px">
+
+            <div>Icon URL</div>
+            <input id="cc-icon" style="width:100%;padding:8px;margin-bottom:15px">
+
+            <div>Tooltip title</div>
+            <input id="cc-title" style="width:100%;padding:8px;margin-bottom:15px">
+
+            <div>Tooltip description</div>
+            <input id="cc-desc" style="width:100%;padding:8px;margin-bottom:15px">
+
+            <button id="cc-save">Save</button>
+        `;
+
+        panel.querySelector("#cc-id").value = this.custom.id;
+        panel.querySelector("#cc-icon").value = this.custom.icon;
+        panel.querySelector("#cc-title").value = this.custom.title;
+        panel.querySelector("#cc-desc").value = this.custom.desc;
+
+        panel.querySelector("#cc-save").onclick = () => {
+            this.custom.id = panel.querySelector("#cc-id").value.trim();
+            this.custom.icon = panel.querySelector("#cc-icon").value.trim();
+            this.custom.title = panel.querySelector("#cc-title").value.trim();
+            this.custom.desc = panel.querySelector("#cc-desc").value.trim();
+
+            this.save();
+            this.update();
+
+            BdApi.UI.showToast("Saved.", { type: "success" });
+        };
+
         return panel;
     }
 
-    getGuildConfig(guildId) {
-        if (!guildId) {
-            return null;
+    findGuild(id) {
+        for (const guild of this.guilds) {
+            if (guild.id == id) return guild;
         }
-        const hardcodedGuild = this.guilds.find(
-            guild => guild.id === guildId
-        );
-        if (hardcodedGuild) {
-            return hardcodedGuild;
+
+        if (id == this.custom.id && this.custom.icon) {
+            return this.custom;
         }
-        if (
-            this.settings.customGuildId &&
-            this.settings.customGuildId === guildId
-        ) {
-            if (!this.settings.customIconUrl) {
-                return null;
-            }
-            return {
-                id: this.settings.customGuildId,
-                iconUrl: this.settings.customIconUrl,
-                tooltipTitle: this.settings.customTooltipTitle,
-                tooltipDescription: this.settings.customTooltipDescription
-            };
-        }
+
         return null;
     }
 
-    getCurrentGuildId() {
-        const channel = document.querySelector(
+    getGuildId() {
+        const el = document.querySelector(
             '[data-list-item-id^="channels___channels-"]'
         );
-        if (!channel) {
-            return null;
-        }
-        const listItemId = channel.getAttribute("data-list-item-id");
-        const match = listItemId.match(/^channels___channels-(\d+)$/);
-        return match?.[1] ?? null;
+
+        if (!el) return null;
+
+        return el.getAttribute("data-list-item-id")
+            .replace("channels___channels-", "");
     }
 
-    createIcon(config) {
+    update() {
+        const guild = this.findGuild(this.getGuildId());
+        if (!guild) return;
+
+        const header = document.querySelector('nav[aria-label$="(server)"]');
+
+        if (header) {
+            const badge = header.querySelector('[aria-label="Community Server"]');
+            if (badge) this.change(badge, guild);
+        }
+
+        const icon = document.querySelector(
+            `img[class*="guildIconImage"][src*="/icons/${guild.id}/"]`
+        );
+
+        if (!icon) return;
+
+        const parent = icon.closest('[class*="guildInviteContainer"]');
+        if (!parent) return;
+
+        const badge = parent.querySelector('[aria-label="Community Server"]');
+        if (badge) this.change(badge, guild);
+    }
+
+    change(badge, guild) {
+        if (badge.dataset.ccbadge) return;
+
+        badge.dataset.ccbadge = "1";
+        badge.setAttribute("aria-label", guild.title);
+
         const img = document.createElement("img");
-        img.src = config.iconUrl;
-        img.alt = "";
+        img.src = guild.icon;
         img.width = 18;
         img.height = 18;
-        Object.assign(img.style, {
-            width: "18px",
-            height: "18px",
-            objectFit: "contain",
-            display: "block"
-        });
-        return img;
-    }
 
-    replaceBadges() {
-        const currentGuildId = this.getCurrentGuildId();
-        const config = this.getGuildConfig(currentGuildId);
-        if (!config) {
-            return;
-        }
-        this.replaceSidebarBadge(config);
-        this.replaceInviteBadge(config);
-    }
+        img.style.objectFit = "contain";
 
-    replaceSidebarBadge(config) {
-        const serverHeader = document.querySelector(
-            'nav[aria-label$="(server)"]'
-        );
-        if (!serverHeader) {
-            return;
-        }
-        const badge = serverHeader.querySelector(
-            '[aria-label="Community Server"], [data-custom-community-badge="true"]'
-        );
-        if (!badge) {
-            return;
-        }
-        if (
-            badge.dataset.customCommunityBadge === "true"
-        ) {
-            return;
-        }
-        badge.setAttribute(
-            "aria-label",
-            config.tooltipTitle
-        );
-        badge.dataset.customCommunityBadge = "true";
-        badge.replaceChildren();
-        badge.appendChild(
-            this.createIcon(config)
-        );
-        this.addTooltip(badge, config);
-    }
+        badge.replaceChildren(img);
 
-    replaceInviteBadge(config) {
-        const guildIcon = document.querySelector(
-            `img[class*="guildIconImage"][src*="/icons/${config.id}/"]`
-        );
-        if (!guildIcon) {
-            return;
-        }
-        const invite = guildIcon.closest(
-            '[class*="guildInviteContainer"]'
-        );
-        if (!invite) {
-            return;
-        }
-        const badge = invite.querySelector(
-            '[aria-label="Community Server"], [data-custom-community-badge="true"]'
-        );
-        if (!badge) {
-            return;
-        }
-        if (
-            badge.dataset.customCommunityBadge === "true"
-        ) {
-            return;
-        }
-        badge.setAttribute(
-            "aria-label",
-            config.tooltipTitle
-        );
-        badge.dataset.customCommunityBadge = "true";
-        badge.replaceChildren();
-        badge.appendChild(
-            this.createIcon(config)
-        );
-        this.addTooltip(badge, config);
-    }
+        let tooltip;
 
-    addTooltip(element, config) {
-        let tooltip = null;
-        const showTooltip = () => {
-            if (tooltip) {
-                return;
-            }
+        badge.onmouseenter = () => {
+            if (tooltip) return;
+
             tooltip = document.createElement("div");
             tooltip.className = "custom-community-tooltip";
-            const content = document.createElement("div");
-            content.className = "custom-community-tooltip-content";
-            const title = document.createElement("div");
-            title.textContent = config.tooltipTitle;
-            const description = document.createElement("div");
-            description.textContent = config.tooltipDescription;
-            content.appendChild(title);
-            content.appendChild(description);
-            const arrow = document.createElement("div");
-            arrow.className = "custom-community-tooltip-arrow";
-            tooltip.appendChild(content);
-            tooltip.appendChild(arrow);
 
-            Object.assign(tooltip.style, {
-                position: "fixed",
-                zIndex: "999999",
-                pointerEvents: "none",
-                padding: "8px 12px",
-                background: "#111214",
-                color: "#ffffff",
-                border: "1px solid #3b3c42",
-                borderRadius: "5px",
-                fontFamily: "var(--font-primary, Whitney, Helvetica Neue, Helvetica, Arial, sans-serif)",
-                fontSize: "13px",
-                lineHeight: "18px",
-                textAlign: "center",
-                whiteSpace: "nowrap",
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.35)",
-                opacity: "0",
-                transition: "opacity 0.1s ease"
-            });
+            tooltip.innerHTML = `
+                <div style="font-weight:600">${guild.title}</div>
+                <div style="color:#b5bac1">${guild.description || guild.desc}</div>
+            `;
 
-            Object.assign(content.style, {
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center"
-            });
-
-            Object.assign(title.style, {
-                fontSize: "13px",
-                lineHeight: "18px",
-                fontWeight: "600",
-                color: "#ffffff"
-            });
-
-            Object.assign(description.style, {
-                fontSize: "13px",
-                lineHeight: "18px",
-                fontWeight: "400",
-                color: "#b5bac1"
-            });
-
-            Object.assign(arrow.style, {
-                position: "absolute",
-                width: "10px",
-                height: "10px",
-                left: "50%",
-                top: "-6px",
-                transform: "translateX(-50%) rotate(45deg)",
-                background: "#111214",
-                borderLeft: "1px solid #3b3c42",
-                borderTop: "1px solid #3b3c42"
-            });
+            tooltip.style.cssText =
+                "position:fixed;" +
+                "z-index:999999;" +
+                "pointer-events:none;" +
+                "padding:8px 12px;" +
+                "background:#111214;" +
+                "color:white;" +
+                "border:1px solid #3b3c42;" +
+                "border-radius:5px;" +
+                "font-size:13px;" +
+                "line-height:18px;" +
+                "text-align:center;" +
+                "white-space:nowrap;";
 
             document.body.appendChild(tooltip);
-            const rect = element.getBoundingClientRect();
-            tooltip.style.left = `${rect.left + rect.width / 2}px`;
-            tooltip.style.top = `${rect.bottom + 8}px`;
+
+            const r = badge.getBoundingClientRect();
+
+            tooltip.style.left = r.left + r.width / 2 + "px";
+            tooltip.style.top = r.bottom + 8 + "px";
             tooltip.style.transform = "translateX(-50%)";
-            requestAnimationFrame(() => {
-                tooltip.style.opacity = "1";
-            });
         };
 
-        const hideTooltip = () => {
-            if (!tooltip) {
-                return;
-            }
-            tooltip.remove();
+        badge.onmouseleave = () => {
+            tooltip?.remove();
             tooltip = null;
         };
-
-        element.addEventListener(
-            "mouseenter",
-            showTooltip
-        );
-
-        element.addEventListener(
-            "mouseleave",
-            hideTooltip
-        );
     }
 };
