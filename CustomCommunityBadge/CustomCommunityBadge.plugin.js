@@ -1,15 +1,19 @@
 /**
  * @name CustomCommunityBadge
  * @description Replaces the Community Server badge and tooltip for a server with a custom badge and description.
- * @version 0.0.1
  * @author TLOTD & Isla_Nublar
+ * @authorLink https://isla-nublar.com
+ * @invite qrdQReN
+ * @source https://github.com/TLOTD/BDPlugins/blob/main/CustomCommunityBadge/CustomCommunityBadge.plugin.js
+ * @website https://tlotd.net
+ * @version 0.0.1
  */
 
 module.exports = class CustomCommunityBadge {
     constructor() {
         this.guilds = [
             {
-                id: "441582165281472513",
+                id: "441582165281472513", //tlotd
                 iconUrl: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
                 tooltipTitle: "TLOTD Server",
                 tooltipDescription: "Our official community server."
