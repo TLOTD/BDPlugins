@@ -13,6 +13,12 @@ module.exports = class CustomCommunityBadge {
     constructor() {
         this.guilds = [
             {
+                id: "86004744966914048", //betterdiscord
+                iconUrl: "https://betterdiscord.app/resources/branding/logo_small.svg",
+                tooltipTitle: "BetterDiscord Server",
+                tooltipDescription: "The official BetterDiscord server."
+            },
+            {
                 id: "441582165281472513", //tlotd
                 iconUrl: "https://cdn.discordapp.com/emojis/1542180257547812934.webp",
                 tooltipTitle: "TLOTD Server",
