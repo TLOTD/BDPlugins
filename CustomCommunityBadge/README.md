@@ -1,7 +1,7 @@
 # Custom Community Badge
-![](https://tlotd.net/assets/projects/bdplugins/custom_community_badge_server.pn)
+![](https://tlotd.net/assets/projects/bdplugins/custom_community_badge_server.png)
 
-![](https://tlotd.net/assets/projects/bdplugins/custom_community_badge_invite.pn)
+![](https://tlotd.net/assets/projects/bdplugins/custom_community_badge_invite.png)
 
 ## About
 
